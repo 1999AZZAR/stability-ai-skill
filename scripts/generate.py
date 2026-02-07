@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+import requests
+import os
+import argparse
+import sys
+import base64
+from datetime import datetime
+
+API_HOST = os.getenv('API_HOST', 'https://api.stability.ai')
+API_KEY = os.getenv("STABILITY_API_KEY")
+
+if not API_KEY:
+    print("Error: STABILITY_API_KEY environment variable not set.")
+    sys.exit(1)
+
+def generate_image(prompt, output_dir, model="stable-diffusion-xl-1024-v1-0", aspect_ratio="1:1"):
+    url = f"{API_HOST}/v1/generation/{model}/text-to-image"
+    
+    body = {
+        "steps": 40,
+        "width": 1024,
+        "height": 1024,
+        "seed": 0,
+        "cfg_scale": 5,
+        "samples": 1,
+        "text_prompts": [
+            {
+                "text": prompt,
+                "weight": 1
+            }
+        ],
+    }
+
+    # Aspect ratio logic (simple override for now)
+    if aspect_ratio == "16:9":
+        body["width"] = 1216
+        body["height"] = 832
+    elif aspect_ratio == "9:16":
+        body["width"] = 832
+        body["height"] = 1216
+
+    headers = {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {API_KEY}",
+    }
+
+    print(f"Generating: '{prompt}' ({model})...")
+    response = requests.post(url, headers=headers, json=body)
+
+    if response.status_code != 200:
+        print(f"Error: {response.text}")
+        sys.exit(1)
+
+    data = response.json()
+    
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    paths = []
+    
+    for i, image in enumerate(data["artifacts"]):
+        filename = f"{timestamp}_{i}.png"
+        filepath = os.path.join(output_dir, filename)
+        
+        with open(filepath, "wb") as f:
+            f.write(base64.b64decode(image["base64"]))
+        
+        print(f"Saved: {filepath}")
+        paths.append(filepath)
+        
+    return paths
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Generate images via Stability AI")
+    parser.add_argument("prompt", help="Text description of the image")
+    parser.add_argument("--output", default="./assets/generated", help="Output directory")
+    parser.add_argument("--ratio", default="1:1", choices=["1:1", "16:9", "9:16"], help="Aspect Ratio")
+    
+    args = parser.parse_args()
+    
+    os.makedirs(args.output, exist_ok=True)
+    generate_image(args.prompt, args.output, aspect_ratio=args.ratio)
