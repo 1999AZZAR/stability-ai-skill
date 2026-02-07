@@ -5,12 +5,17 @@ import argparse
 import sys
 import base64
 from datetime import datetime
+from dotenv import load_dotenv
+
+# Load .env file
+load_dotenv()
 
 API_HOST = os.getenv('API_HOST', 'https://api.stability.ai')
 API_KEY = os.getenv("STABILITY_API_KEY")
 
 if not API_KEY:
     print("Error: STABILITY_API_KEY environment variable not set.")
+    print("Tip: Check your .env file or export the variable.")
     sys.exit(1)
 
 def generate_image(prompt, output_dir, model="stable-diffusion-xl-1024-v1-0", aspect_ratio="1:1"):
@@ -31,7 +36,7 @@ def generate_image(prompt, output_dir, model="stable-diffusion-xl-1024-v1-0", as
         ],
     }
 
-    # Aspect ratio logic (simple override for now)
+    # Aspect ratio logic
     if aspect_ratio == "16:9":
         body["width"] = 1216
         body["height"] = 832
