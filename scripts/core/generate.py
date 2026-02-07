@@ -71,6 +71,20 @@ def generate_image(prompt, output_dir, model="stable-diffusion-xl-1024-v1-0", as
         
         print(f"Saved: {filepath}")
         paths.append(filepath)
+    
+    # Auto-Cleanup: Keep only last 20 images
+    try:
+        files = [os.path.join(output_dir, f) for f in os.listdir(output_dir) if f.endswith(".png")]
+        files.sort(key=os.path.getmtime)
+        
+        retention_limit = 20
+        if len(files) > retention_limit:
+            removed = files[:len(files) - retention_limit]
+            for f in removed:
+                os.remove(f)
+                print(f"Auto-Clean: Removed old file {os.path.basename(f)}")
+    except Exception as e:
+        print(f"Cleanup warning: {e}")
         
     return paths
 
