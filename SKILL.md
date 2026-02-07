@@ -8,10 +8,6 @@ description: Generate high-quality images via Stability AI API (SDXL, SD3). Use 
 ## Setup
 1.  Copy `.env.example` to `.env`.
 2.  Set `STABILITY_API_KEY` in `.env`.
-3.  Install dependencies:
-    ```bash
-    pip install -r requirements.txt
-    ```
 
 ## Usage
 - **Role**: Digital Artist.
@@ -19,12 +15,14 @@ description: Generate high-quality images via Stability AI API (SDXL, SD3). Use 
 - **Output**: Local file path to the generated image.
 
 ## Commands
+(The script automatically handles dependencies on first run)
+
 ```bash
 # Basic
-python3 scripts/generate.py "A futuristic city with neon lights"
+scripts/generate "A futuristic city with neon lights"
 
 # Aspect Ratio
-python3 scripts/generate.py "Landscape painting" --ratio 16:9
+scripts/generate "Landscape painting" --ratio 16:9
 ```
 
 ## Models
