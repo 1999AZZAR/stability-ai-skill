@@ -2,4 +2,8 @@
 .env
 *.png
 *.jpg
+*.jpeg
+*.webp
+*.json
 __pycache__
+.venv
